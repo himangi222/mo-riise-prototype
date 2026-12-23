@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RIISE: Meet your RM (MVP)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#E9ECF4;color:#1B1B4B;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 12px 24px}
+button{font-family:inherit;border:0;cursor:pointer;color:inherit;background:none}
+.top{width:100%;max-width:430px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.top small{display:block;font-size:12px;color:#4A4F78}.top b{font-size:15px}
+.rs{background:#fff;color:#2E2A96;height:34px;padding:0 14px;border-radius:17px;font-weight:600;font-size:13px;border:1px solid #CBD3EA}
+.phone{width:390px;max-width:100%;height:844px;border-radius:28px;overflow:hidden;position:relative;background:#0B0B0E;box-shadow:0 10px 30px rgba(20,24,60,.3);flex:none}
+.scr::-webkit-scrollbar,.sheet::-webkit-scrollbar,*::-webkit-scrollbar{display:none}.scr,.sheet,*{scrollbar-width:none}.scr{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;color:#fff}
+.mut{font-size:12.5px;line-height:1.45;color:#B9BCC9}
+.tag{font-size:10.5px;font-weight:700;background:#2E2A96;color:#fff;border-radius:9px;padding:2px 8px;white-space:nowrap}
+.card{background:#15182B;border:1px solid #262B47;border-radius:14px;padding:13px}
+.pad>*{flex:none}.pad>div[style*="flex:1"]{flex:1 1 auto}
+.go{height:48px;border-radius:24px;background:#7B9CF5;color:#08082E;font-weight:700;font-size:15px;width:100%}
+.ghost{height:48px;border-radius:24px;border:1.5px solid #7B9CF5;color:#9DB4FF;font-weight:600;font-size:14px;width:100%}
+.sm{height:38px;border-radius:19px;font-size:13px;padding:0 16px;width:auto}
+.sw{width:44px;height:26px;border-radius:13px;position:relative;flex:none;transition:.15s}
+.sw i{position:absolute;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:.15s}
+.row{display:flex;gap:10px;align-items:center}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#15182B;border:1.5px solid #262B47;border-radius:14px;padding:12px}
+.opt.on{border-color:#7B9CF5;background:#1A2040}
+.dot{width:18px;height:18px;border-radius:9px;flex:none;border:2px solid #6D6F80;margin-top:1px}
+.dot.on{border-color:#7B9CF5;background:#7B9CF5}
+.opt.on .dot{border-color:#7B9CF5;background:radial-gradient(#7B9CF5 45%,transparent 50%)}
+.chip{height:34px;padding:0 13px;border-radius:17px;border:1.5px solid #3A3F63;color:#D8DDF5;font-size:13px;font-weight:600;background:#15182B}
+.chip.on{background:#7B9CF5;color:#08082E;border-color:#7B9CF5}
+.chips{display:flex;gap:7px;flex-wrap:wrap}.chips.sq{flex-wrap:nowrap;gap:6px}.chips.sq .chip{flex:1;min-width:0;padding:0;border-radius:0;height:40px}.chips.sq.big .chip{height:46px;font-size:14px}
+h2{font-size:13px;font-weight:700;color:#fff;margin:6px 0 2px}
+.pad{padding:20px 18px 16px;display:flex;flex-direction:column;gap:11px;min-height:100%}
+.hdr{display:flex;align-items:center;gap:8px}.hdr b{font-size:18px}
+.back{font-size:24px;width:32px;height:32px;color:#fff}
+.av{border-radius:50%;background:#2E3A7A;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#12142A;border-radius:22px 22px 0 0;border-top:1px solid #2C3156;padding:18px 18px 20px;display:flex;flex-direction:column;gap:11px;z-index:5;max-height:88%;overflow-y:auto;color:#fff}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:4}
+.toast{position:absolute;left:20px;right:20px;bottom:84px;background:#fff;color:#0A0A0C;border-radius:10px;padding:12px 14px;font-size:13px;font-weight:600;z-index:9}
+.nav{position:absolute;left:0;right:0;bottom:0;height:60px;background:#0B0B0E;border-top:1px solid #23232B;display:flex;justify-content:space-around;align-items:center;font-size:11px;color:#B9BCC9;z-index:2}
+.bub{max-width:82%;padding:10px 12px;border-radius:14px;font-size:13.5px;line-height:1.4}
+.me{align-self:flex-end;background:#7B9CF5;color:#08082E;border-bottom-right-radius:4px}
+.rmb{align-self:flex-start;background:#1E2240;border-bottom-left-radius:4px}
+.sys{align-self:center;font-size:11.5px;color:#9DA2C4;background:#15182B;border-radius:10px;padding:6px 10px;text-align:center;max-width:92%}
+input,textarea,select{font-family:inherit;font-size:14px;background:#15182B;color:#fff;border:1.5px solid #3A3F63;border-radius:12px;padding:10px 12px;width:100%}
+.note{font-size:11.5px;color:#9DA2C4}
+.step{height:4px;border-radius:2px;background:#2E3359;flex:1}.step.on{background:#7B9CF5}
+@media(max-width:420px){.phone{height:calc(100vh - 90px);min-height:640px}}
+</style></head><body>
+<div class="top"><div><small id="sn"></small><b id="st"></b></div><button class="rs" id="rs">Restart</button></div>
+<div class="phone" id="ph"></div>
+<script>
+var RM={name:"Aarav Shah",ini:"AS",role:"Relationship Manager",langs:"Hindi, English",hours:"Mon to Sat, 9 AM to 8 PM",masked:"1600 ••• ••21"};
+var S;
+function init(){S={scr:0,pol:"slotsplus",chan:"call",days:["Tue","Thu"],win:"6:00 PM to 7:00 PM",freq:"Weekly",sum:true,chatFirst:true,retry:true,cap:2,topics:{acct:true,fund:true,app:true,ipo:false},wa:false,shareWa:false,wait:false,
+ nextCall:null,prefsSaved:false,sheet:null,toast:"",call:{st:0,sec:0},chat:[{w:"rm",t:"Hi, I'm "+RM.name+", your RM at MO. I can help with account, fund and order queries. Message me here any time; I'll reply in service hours."}],
+ help:{tab:0,reason:-1,note:"",sent:false,id:""},sch:{dk:null,slot:"10:00 AM",rep:"Every week, same time"}};}
+var NAMES=["Onboarding done","Meet your RM","Home","Contact preferences","Call","Chat","Change RM or report"];
+var STEP={0:1,1:2,2:3,3:4,4:3,5:3,6:5};
+var timer=null;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function go(n){S.scr=n;S.sheet=null;S.toast="";if(n!=4&&timer){clearInterval(timer);timer=null}render()}
+function toast(t){S.toast=t;render();setTimeout(function(){S.toast="";render()},2600)}
+function sw(on,fn,label){return '<button class="sw" role="switch" aria-checked="'+on+'" aria-label="'+label+'" style="background:'+(on?'#7B9CF5':'#3A3A48')+'" onclick="'+fn+'"><i style="left:'+(on?21:3)+'px"></i></button>'}
+function opt(on,fn,title,sub){return '<button class="opt'+(on?' on':'')+'" onclick="'+fn+'"><span class="dot"></span><span style="flex:1"><span style="display:block;font-size:14px;font-weight:600;color:#fff">'+title+'</span>'+(sub?'<span class="mut" style="display:block;margin-top:2px">'+sub+'</span>':'')+'</span></button>'}
+function chip(on,fn,t){return '<button class="chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="'+fn+'">'+t+'</button>'}
+function summary(){
+ if(S.pol=="ask")return "Contacts you only when you reach out";
+ var s=S.chan=="call"?"Call":S.chan=="chat"?"App chat":"WhatsApp";
+ return s+" · "+S.days.join(", ")+" · "+S.win.split(" to ")[0]+" · "+S.freq.toLowerCase()}
+function nextLine(){return S.nextCall?("Next call: "+S.nextCall):(S.pol=="ask"?"No outreach · you call or chat":S.prefsSaved?("Next call: "+S.days[0]+", "+S.win.split(" to ")[0]):"Set how your RM contacts you")}
+
+function s0(){return '<div class="scr" style="background:linear-gradient(#DCE9FB,#EAF1FD);color:#1B1B4B"><div class="pad" style="gap:0;padding:28px 24px"><div style="font-size:26px;font-weight:800;font-style:italic;color:#2E2A96">RIISE</div>'+
+'<div style="margin-top:38px;text-align:center"><div style="font-size:28px;font-weight:700;color:#2E2A96">Congrats!</div><div style="font-size:17px;margin-top:4px">Your Demat Account is Opened</div></div>'+
+'<div style="margin-top:22px;background:#fff;border-radius:14px;padding:16px;border:1px solid #C9D7F2"><div style="font-size:14px;font-weight:600;border-bottom:1px solid #E1E8F6;padding-bottom:10px">Details of your account</div><div style="display:flex;justify-content:space-between;padding-top:10px;font-size:13px;color:#3B3F66"><span>Client ID</span><b>EIND••••••</b></div><div style="display:flex;justify-content:space-between;padding-top:8px;font-size:13px;color:#3B3F66"><span>One time password</span><b>Sent via SMS &amp; Email</b></div></div>'+
+'<div style="margin-top:14px;background:#fff;border-radius:14px;padding:16px;border:2px solid #2E2A96"><div class="row"><span class="tag">NEW</span><span style="font-size:15px;font-weight:600">Your Relationship Manager</span></div><div class="row" style="margin-top:12px"><div class="av" style="width:46px;height:46px;font-size:15px">'+RM.ini+'</div><div><div style="font-size:16px;font-weight:700">'+RM.name+'</div><div style="font-size:12.5px;color:#3B3F66">Assigned to your account</div></div></div><div style="font-size:13px;line-height:1.5;color:#3B3F66;margin-top:10px">Every account has an RM for account, fund and order help.</div><div style="margin-top:12px;background:#EEF2FF;border-radius:10px;padding:11px 12px;display:flex;gap:10px;align-items:flex-start"><span style="font-size:18px;line-height:1">📞</span><div><div style="font-size:13.5px;font-weight:700;color:#2E2A96">Expect an exploratory call from '+RM.name.split(" ")[0]+'</div><div style="font-size:12.5px;line-height:1.45;color:#3B3F66;margin-top:2px">A short first call to understand your goals and agree when and how to stay in touch.</div></div></div></div>'+
+'<div style="flex:1"></div><button class="go" onclick="go(1)">Meet '+RM.name.split(" ")[0]+'</button><div style="text-align:center;font-size:13px;color:#2E2A96;margin:14px 0 4px">Change contact settings anytime in More › My RM</div></div></div>'}
+
+function s1(){return '<div class="scr"><div class="pad" style="padding-top:26px"><div class="row" style="gap:5px"><span class="step on"></span><span class="step"></span><span class="step"></span></div>'+
+'<div style="text-align:center;margin-top:10px"><div class="av" style="width:92px;height:92px;font-size:30px;margin:0 auto;border:3px solid #7B9CF5">'+RM.ini+'</div><div style="font-size:22px;font-weight:700;margin-top:12px">'+RM.name+'</div><div class="mut">'+RM.role+' · '+RM.langs+'</div><div class="mut">Service hours: '+RM.hours+'</div></div>'+
+'<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:8px">What '+RM.name.split(" ")[0]+' can help you with</div>'+[["Your account and holdings","Making sense of your statements, holdings, profit and loss"],["Mutual funds and SIPs","How they work, what you hold, and how to start, change or pause one"],["Orders, IPOs and settlements","Where an order or application stands and what happens next"],["Charges and paperwork","Brokerage, fees and taxes explained, plus account documents"],["A regular check-in","A short catch-up on your investments, when you want one"]].map(function(x){return '<div class="row" style="align-items:flex-start;margin-bottom:9px"><span style="color:#7B9CF5;font-weight:800;margin-top:1px">✓</span><div><div style="font-size:13.5px;font-weight:600">'+x[0]+'</div><div class="mut">'+x[1]+'</div></div></div>'}).join("")+'</div>'+
+'<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:4px">What '+RM.name.split(" ")[0]+' will never do</div><div class="mut" style="color:#D8DDF5">Ask for your OTP, PIN or password; promise returns; trade without your instruction.</div></div>'+
+'<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:4px">Your number stays private</div><div class="mut" style="color:#D8DDF5">Calls come from MO\'s verified business line ('+RM.masked+') and chats go through the app or MO\'s business WhatsApp. '+RM.name.split(" ")[0]+' never uses a personal number, and does not see yours unless you allow it in preferences.</div></div>'+
+'<div class="mut">What your RM can see: your account and fund details, to help you. Never your passwords or PIN.</div>'+
+'<div style="flex:1"></div><button class="go" onclick="go(2)">Continue to the app</button>'+
+'<button class="mut" style="text-align:center;text-decoration:underline;padding:4px" onclick="S.help.tab=0;go(6)">Not the right RM? Ask for a change</button></div></div>'}
+
+function s2(){var pend=!S.prefsSaved&&S.pol!="ask";return '<div class="scr"><div style="height:210px;background:linear-gradient(#17179A,#0A0A55 70%,#0B0B0E);padding:24px 16px 0;flex:none"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font-size:11px;color:#C9CCF0">Empty Portfolio</div><div style="font-size:16px;font-weight:600">Add Fund ›</div></div><div class="av" style="width:30px;height:30px;font-size:11px;border:1.5px solid #fff;background:none">mo</div></div><div style="display:flex;gap:18px;margin-top:16px;font-size:13px;color:#C9CCF0"><span style="color:#fff;font-weight:600;border-bottom:2px solid #7B9CF5;padding-bottom:6px">Home</span><span>Stocks</span><span>F&amp;O</span><span>Commodity</span><span>MF</span></div>'+
+'<div style="margin-top:12px;border-radius:14px;padding:11px 14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);font-size:13px"><div>◉ Add Funds to Your Account</div><div style="margin-top:7px;color:#D5D8F5">○ Place Your First Order</div></div></div>'+
+'<div class="card" style="margin:-4px 16px 0;border:1.5px solid #7B9CF5;flex:none"><div class="row"><div class="av" style="width:46px;height:46px;font-size:14px">'+RM.ini+'</div><button style="flex:1;text-align:left" onclick="go(3)" aria-label="Open My RM"><span class="row" style="gap:6px"><b style="font-size:14.5px">'+RM.name+'</b><span class="tag">Your RM</span></span><span class="mut" style="display:block;margin-top:2px">'+nextLine()+'</span></button><span style="color:#9DB4FF;font-size:18px">›</span></div>'+
+'<div class="row" style="margin-top:12px"><button class="go sm" style="flex:1" onclick="S.sheet=\'call\';render()">Call</button><button class="ghost sm" style="flex:1" onclick="go(5)">Chat</button></div>'+
+(pend?'<button class="ghost sm" style="display:block;width:100%;margin-top:10px;text-align:center" onclick="go(3)">Set contact preferences</button><div class="note" style="text-align:center;margin-top:6px">Choose when and how '+RM.name.split(" ")[0]+' can reach you</div>':'<div style="margin-top:10px;border-top:1px solid #2C3156;padding-top:10px"><button class="ghost sm" style="display:block;width:100%;text-align:center" onclick="go(3)">Change contact preferences</button></div>')+'</div>'+
+'<div style="margin:14px 16px 0;display:flex;gap:8px;font-size:12px"><div class="card" style="flex:1;padding:10px">Sensex<br><b>82,831.56</b></div><div class="card" style="flex:1;padding:10px">Nifty 50<br><b>25,465.20</b></div></div>'+
+'<div style="margin:16px 16px 0;display:flex;justify-content:space-between;font-size:15px;font-weight:600"><span>Trending Stocks On MO</span><span style="color:#9DB4FF;font-size:12px">View All</span></div><div style="margin:10px 16px 0;display:flex;gap:8px"><div class="card" style="flex:1;height:84px"></div><div class="card" style="flex:1;height:84px"></div></div><div style="height:70px;flex:none"></div>'+
+'<div class="nav"><span style="color:#9DB4FF;font-weight:600">Explore</span><span>Watchlist</span><button style="font-size:11px;color:#B9BCC9" onclick="go(3)">More</button><span>Trades</span><span>Portfolio</span></div></div>'}
+
+function s3(){var f=RM.name.split(" ")[0];var o='';
+ o+='<div class="scr"><div class="pad"><div class="hdr"><button class="back" aria-label="Back" onclick="go(2)">‹</button><b>My RM</b></div>';
+ o+='<div class="card row"><div class="av" style="width:48px;height:48px">'+RM.ini+'</div><div style="flex:1"><div style="font-weight:700;font-size:15px">'+RM.name+'</div><div class="mut">'+RM.langs+' · '+RM.hours+'</div></div></div>';
+ o+='<div class="row"><button class="go sm" style="flex:1" onclick="S.sheet=\'call\';render()">Call</button><button class="ghost sm" style="flex:1" onclick="go(5)">Chat</button></div>';
+ o+='<h2>1. Best way to reach me</h2><div class="chips sq big">'+chip(S.chan=="call","S.chan=\'call\';render()","Call")+chip(S.chan=="chat","S.chan=\'chat\';render()","App chat")+chip(S.chan=="wa","S.chan=\'wa\';render()","WhatsApp")+'</div>';
+ if(S.chan=="wa"){o+='<div class="card note" style="color:#D8DDF5"><div class="row"><span style="flex:1;font-weight:600;color:#fff">I agree to WhatsApp messages from MO</span>'+sw(S.wa,"S.wa=!S.wa;render()","WhatsApp opt in")+'</div><div style="margin-top:6px">Sent from MO\'s verified business number. Reply STOP to end it.</div></div>';
+  o+='<div class="card note" style="color:#D8DDF5"><div class="row"><span style="flex:1;font-weight:600;color:#fff">Let '+f+' see my WhatsApp number</span>'+sw(S.shareWa,"S.shareWa=!S.shareWa;render()","Share my WhatsApp number with my RM")+'</div><div style="margin-top:6px">'+(S.shareWa?'On: '+f+' can message you directly. Turn off any time.':'Off: '+f+' sees your name, not your number.')+'</div></div>';}
+ o+='<h2>2. My regular check-in</h2><div class="note" style="margin-top:-4px">'+f+' will call or message you in this slot.</div><div class="chips sq">'+["Mon","Tue","Wed","Thu","Fri","Sat"].map(function(d){return chip(S.days.indexOf(d)>-1,"tgl(\'"+d+"\')",d)}).join("")+'</div>';
+ o+='<select aria-label="Time window" onchange="S.win=this.value;render()">'+["9:00 AM to 10:00 AM","12:00 PM to 1:00 PM","6:00 PM to 7:00 PM","7:00 PM to 8:00 PM"].map(function(w){return '<option'+(w==S.win?' selected':'')+'>'+w+'</option>'}).join("")+'</select>';
+ o+='<div class="chips sq">'+["Weekly","Fortnightly","Monthly"].map(function(x){return chip(S.freq==x,"S.freq=\'"+x+"\';render()",x)}).join("")+'</div><div class="note">All times in IST. No contact on Sundays or market holidays.</div>';
+ o+='<div style="flex:1"></div><button class="go" onclick="savePrefs()">'+(S.prefsSaved?"Save changes":"Save preferences")+'</button><button class="mut" style="text-decoration:underline;color:#9DB4FF;padding:6px" onclick="S.help.tab=0;go(6)">Change my RM or report a problem</button></div>';
+ return o+'</div>'}
+function rule(on,fn,t,sub){return '<div class="row"><div style="flex:1"><div style="font-size:13.5px;font-weight:600">'+t+'</div><div class="mut">'+sub+'</div></div>'+sw(on,fn,t)+'</div>'}
+function tgl(d){var i=S.days.indexOf(d);if(i>-1)S.days.splice(i,1);else S.days.push(d);var ord=["Mon","Tue","Wed","Thu","Fri","Sat"];S.days.sort(function(a,b){return ord.indexOf(a)-ord.indexOf(b)});render()}
+function savePrefs(){if(!S.days.length){toast('Pick at least one day for your check-in');return}
+ if(S.chan=="wa"&&!S.wa){toast("Turn on WhatsApp opt in, or pick another way");return}
+ var was=S.prefsSaved;S.prefsSaved=true;S.nextCall=null;S.toast="";go(2);toast((was?"Preferences updated. ":"Saved. ")+nextLine())}
+
+function s4(){var c=S.call;var f=RM.name.split(" ")[0];var mm=Math.floor(c.sec/60),ss=("0"+c.sec%60).slice(-2);
+ return '<div class="scr" style="background:linear-gradient(#17179A,#08082E 60%,#000);align-items:center;text-align:center;padding:60px 24px 30px">'+
+ '<div class="mut" style="color:#C9CCF0">'+(c.st==0?"Calling via the RIISE app…":c.st==1?"On call · via the RIISE app":"Call ended")+'</div><div class="av" style="width:110px;height:110px;font-size:36px;margin:26px 0 14px;border:3px solid #7B9CF5">'+RM.ini+'</div><div style="font-size:24px;font-weight:700">'+RM.name+'</div><div class="mut" style="margin-top:6px">MO verified line '+RM.masked+'<br>Your mobile number is hidden</div>'+
+ '<div style="font-size:22px;margin-top:18px;font-variant-numeric:tabular-nums">'+(c.st==1?mm+":"+ss:c.st==2?mm+":"+ss:"Ringing…")+'</div><div style="flex:1"></div>'+
+ (c.st<2?'<button aria-label="End call" onclick="endCall()" style="width:68px;height:68px;border-radius:34px;background:#E5484D;font-size:24px;color:#fff">✕</button><div class="mut" style="margin-top:8px">End call</div>':
+ '<div class="mut" style="margin-bottom:4px">Need anything in writing? Message '+f+' in chat.</div><div class="row" style="width:100%;margin-top:12px"><button class="ghost" onclick="go(5)">Open chat</button><button class="go" onclick="go(2)">Done</button></div>')+'</div>'}
+function startCall(){S.sheet=null;S.call={st:0,sec:0};go(4);setTimeout(function(){if(S.scr==4&&S.call.st==0){S.call.st=1;render();timer=setInterval(function(){S.call.sec++;if(S.scr==4&&S.call.st==1)render()},1000)}},1800)}
+function endCall(){if(timer){clearInterval(timer);timer=null}S.call.st=2;S.chat.push({w:"sys",t:"Call with "+RM.name.split(" ")[0]+" · "+Math.floor(S.call.sec/60)+":"+("0"+S.call.sec%60).slice(-2)});render()}
+
+function s5(){var f=RM.name.split(" ")[0];var o='<div class="scr" style="background:#0B0B0E"><div style="padding:18px 18px 8px;flex:none"><div class="hdr"><button class="back" aria-label="Back" onclick="go(2)">‹</button><div class="av" style="width:36px;height:36px;font-size:12px">'+RM.ini+'</div><div style="flex:1"><b style="font-size:15px">'+RM.name+'</b><div class="mut">Replies himself · usually within a few hours</div></div><button class="go sm" style="width:auto" onclick="S.sheet=\'call\';render()">Call</button></div>';
+ o+='<div class="chips" style="margin-top:10px">'+chip(!S.waOn,"S.waOn=false;render()","In the app")+chip(!!S.waOn,"S.waOn=true;render()","WhatsApp")+'</div></div>';
+ o+='<div style="flex:1;overflow-y:auto;padding:6px 16px;display:flex;flex-direction:column;gap:9px">';
+ if(S.waOn)o+='<div class="sys">WhatsApp goes through MO\'s business number. Your chat history stays linked to this thread, so the call notes and messages stay in one place.</div>';
+ S.chat.forEach(function(m){o+='<div class="'+(m.w=="me"?"bub me":m.w=="rm"?"bub rmb":"sys")+'">'+esc(m.t)+'</div>'});
+ o+='</div><div style="padding:8px 16px 14px;flex:none"><div class="chips" style="margin-bottom:8px">'+["Call me in my slot","Reschedule my call"] .map(function(q){return chip(false,"sendQ(\'"+q+"\')",q)}).join("")+'</div><div class="row"><input id="msg" placeholder="Message '+f+'" aria-label="Message" onkeydown="if(event.key==\'Enter\')sendMsg()"><button class="go sm" style="width:auto" onclick="sendMsg()">Send</button></div></div></div>';return o}
+function reply(t){var l=t.toLowerCase();if(l.indexOf("call")>-1&&l.indexOf("slot")>-1)return "Noted. I'll call in your next slot ("+(S.days[0]||"your chosen day")+", "+S.win.split(" to ")[0]+"). I won't call outside it.";if(l.indexOf("resched")>-1)return "Sure. Pick a new time with Call › Schedule a call, or reply with a day and time here.";return "Thanks, I've got this. I'll reply here in "+RM.hours.toLowerCase()+"."}
+function sendMsg(){var i=$("msg");var t=i.value.trim();if(!t)return;sendQ(t)}
+function sendQ(t){S.chat.push({w:"me",t:t});var l=t.toLowerCase();var n=(l.indexOf("call")>-1&&l.indexOf("slot")>-1)?"Sent to "+RM.name.split(" ")[0]+". He will confirm the call in your slot ("+(S.days[0]||"your chosen day")+", "+S.win.split(" to ")[0]+").":l.indexOf("resched")>-1?"Sent to "+RM.name.split(" ")[0]+". To pick a new time yourself, go to Call, then Schedule a call.":"Sent to "+RM.name.split(" ")[0]+". He replies himself, usually within a few hours in service hours.";S.chat.push({w:"sys",t:n});render();var e=document.querySelector(".scr>div:nth-child(2)");if(e)e.scrollTop=e.scrollHeight}
+
+var RE=[["The RM does not speak my language","Not available in my hours","Prefer someone else","Moved cities or need a different branch","Other"],["Calls outside my chosen slots","Too many calls or messages","Asked for my OTP, PIN or password","Pushed me to buy or trade","Rude or unprofessional"]];
+function s6(){var h=S.help;var rep=h.tab==1;var o='<div class="scr"><div class="pad"><div class="hdr"><button class="back" aria-label="Back" onclick="go(S.prefsSaved?3:1)">‹</button><b>'+(h.sent?(rep?"Report sent":"Change requested"):"Change RM or report")+'</b></div>';
+ if(!h.sent){o+='<div class="row"><button class="'+(h.tab==0?'go':'ghost')+' sm" style="flex:1" onclick="S.help.tab=0;S.help.reason=-1;render()">Change my RM</button><button class="'+(h.tab==1?'go':'ghost')+' sm" style="flex:1" onclick="S.help.tab=1;S.help.reason=-1;render()">Report a problem</button></div>';
+  o+='<div class="mut" style="color:#D8DDF5">'+(rep?"Tell the service team what happened. It is reviewed by them, not by your RM.":"You can ask for a different RM at any time. A reason helps us pick better, but it is not held against you.")+'</div>';
+  RE[h.tab].forEach(function(r,i){o+=opt(h.reason==i,"S.help.reason="+i+";render()",r,"")});
+  o+='<textarea id="note" rows="3" placeholder="Add details (optional). Please leave out OTPs and passwords." aria-label="Details">'+esc(h.note)+'</textarea>';
+  o+='<div class="card note" style="color:#D8DDF5">'+(rep?"Calls and messages from your RM pause until this is reviewed. Your account works as normal.":"Your RM keeps helping until the new RM is assigned.")+'</div><div style="flex:1"></div><button class="go" onclick="submitHelp()">Submit</button>';
+ }else{o+='<div class="mut">Request '+h.id+' · '+(rep?"Report a problem":"Change my RM")+'</div><div class="card" style="display:flex;flex-direction:column;gap:16px"><div class="row"><span class="dot on" style="border-color:#7B9CF5"></span><div><b style="font-size:13px">Submitted</b><div class="mut">Today</div></div></div><div class="row"><span class="dot"></span><div><b style="font-size:13px">Reviewed by the service team</b><div class="mut">Not by your RM</div></div></div><div class="row"><span class="dot"></span><div><b style="font-size:13px">'+(rep?"Outcome shared with you":"New RM assigned")+'</b><div class="mut">Expected within a few working days</div></div></div></div><div class="mut">'+(rep?"RM contact is paused meanwhile. You can still use app support.":"Updates show here and in notifications.")+'</div><div style="flex:1"></div><button class="go" onclick="go(2)">Back to home</button>';}
+ return o+'</div></div>'}
+function submitHelp(){var h=S.help;var n=$("note");if(n)h.note=n.value;if(h.reason<0){toast("Choose a reason first");return}h.id="RQ-"+(100000+Math.floor(Math.random()*899999));h.sent=true;if(h.tab==1)S.paused=true;render()}
+
+function sheetCall(){var f=RM.name.split(" ")[0];return '<div class="scrim" onclick="S.sheet=null;render()"></div><div class="sheet" role="dialog" aria-label="Call your RM"><div class="row"><div class="av" style="width:40px;height:40px;font-size:13px">'+RM.ini+'</div><div style="flex:1"><b>Call '+f+'</b><div class="mut">Through the app, on MO\'s verified line</div></div></div>'+
+ '<div class="card note" style="color:#D8DDF5">The call goes through the app. '+f+' calls from MO\'s verified business line, not a personal number, and your mobile number stays hidden. You see '+RM.masked+'.</div><button class="go" onclick="startCall()">Call now in the app</button><button class="ghost" onclick="S.sheet=\'sch\';render()">Schedule a call</button>'+
+ '<div class="mut" style="text-align:center">'+(inHours()?'':'Outside service hours: your call may go to a callback. ')+'Prefer text? <button style="color:#9DB4FF;text-decoration:underline;font-size:12.5px" onclick="go(5)">Open chat</button></div></div>'}
+function inHours(){return true}
+function days(){var o=[],d=new Date(),n=0;var W=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];while(o.length<6&&n<14){var x=new Date(d.getTime()+n*864e5);if(x.getDay()!=0)o.push({k:n==0?"Today":n==1?"Tomorrow":W[x.getDay()],w:W[x.getDay()],d:x.getDate(),m:M[x.getMonth()]});n++}return o}
+function sheetSch(){var D=days();if(!S.sch.dk)S.sch.dk=D[1].k;var cur=D.filter(function(x){return x.k==S.sch.dk})[0]||D[0];
+ var G=[["Morning",["9:00 AM","10:00 AM","11:00 AM"]],["Afternoon",["12:00 PM","2:00 PM","4:00 PM"]],["Evening",["6:00 PM","7:00 PM"]]];
+ var R=[["Just once","One call, no repeat"],["Every week, same time","Same day and time each week"],["Every fortnight","Every two weeks"],["Every month","Once a month"]];
+ var h='<div class="scrim" onclick="S.sheet=null;render()"></div><div class="sheet" role="dialog" aria-label="Schedule a call"><div class="row"><div class="av" style="width:40px;height:40px;font-size:13px">'+RM.ini+'</div><div style="flex:1"><b style="font-size:16px">Schedule a call</b><div class="mut">with '+RM.name+' · in the app · IST</div></div></div>';
+ h+='<h2>Pick a day</h2><div style="display:flex;flex:none;gap:8px;overflow-x:auto;padding-bottom:2px">'+D.map(function(x){var on=S.sch.dk==x.k;return '<button onclick="S.sch.dk=\''+x.k+'\';render()" aria-pressed="'+on+'" style="flex:none;width:62px;border-radius:14px;padding:8px 0;text-align:center;border:1.5px solid '+(on?'#7B9CF5':'#3A3F63')+';background:'+(on?'#7B9CF5':'#15182B')+';color:'+(on?'#08082E':'#D8DDF5')+'"><div style="font-size:11px;font-weight:600">'+x.w+'</div><div style="font-size:20px;font-weight:800;line-height:1.2">'+x.d+'</div><div style="font-size:10.5px">'+x.m+'</div></button>'}).join("")+'</div>';
+ h+='<h2>Pick a time</h2>'+G.map(function(g){return '<div class="note" style="margin-top:2px">'+g[0]+'</div><div class="chips">'+g[1].map(function(t){return chip(S.sch.slot==t,"S.sch.slot=\'"+t+"\';render()",t)}).join("")+'</div>'}).join("");
+ h+='<h2>Repeat</h2><div style="display:flex;flex-direction:column;gap:7px">'+R.map(function(r){return opt(S.sch.rep==r[0],"S.sch.rep=\'"+r[0]+"\';render()",r[0],r[1])}).join("")+'</div>';
+ h+='<div class="card note" style="color:#D8DDF5"><b style="color:#fff">'+cur.w+' '+cur.d+' '+cur.m+' · '+S.sch.slot+'</b><br>'+(S.sch.rep=="Just once"?"One call":S.sch.rep)+'. '+RM.name.split(" ")[0]+' gets a reminder and calls from MO\'s verified line. Move or cancel it any time in chat.</div>';
+ return h+'<button class="go" onclick="bookCall()">Confirm call</button></div>'}
+function bookCall(){var cur=days().filter(function(x){return x.k==S.sch.dk})[0]||days()[0];S.nextCall=(cur.k=="Today"||cur.k=="Tomorrow"?cur.k:cur.w+" "+cur.d+" "+cur.m)+", "+S.sch.slot;S.chat.push({w:"sys",t:"Call booked: "+S.nextCall+" · "+S.sch.rep});S.sheet=null;render();toast("Call booked for "+S.nextCall)}
+
+function render(){var p=$("ph");var h=[s0,s1,s2,s3,s4,s5,s6][S.scr]();
+ if(S.sheet=="call")h+=sheetCall();if(S.sheet=="sch")h+=sheetSch();
+ if(S.toast)h+='<div class="toast" role="status">'+esc(S.toast)+'</div>';
+ var keep=p.querySelector(".scr");var y=keep?keep.scrollTop:0;
+ p.innerHTML=h;var n=p.querySelector(".scr");if(n&&y)n.scrollTop=y;
+ $("sn").textContent="Step "+STEP[S.scr]+" of 5";$("st").textContent=NAMES[S.scr];
+ if(S.scr==5){var e=document.querySelector(".scr>div:nth-child(2)");if(e)e.scrollTop=e.scrollHeight}
+}
+$("rs").onclick=function(){init();render()};
+init();render();
+</script></body></html>
